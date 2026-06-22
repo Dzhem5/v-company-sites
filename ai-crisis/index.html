@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+title>🤖 AI Кризата 2026 — Чипове, Енергия и Война</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#ff3333;--orange:#ff8c00;--yellow:#ffd700;
+  --cyan:#00e5ff;--green:#00e676;--purple:#b388ff;
+  --pink:#ff4081;--blue:#448aff;
+  --dark:#0a0a0f;--darker:#050508;--card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Inter',sans-serif;background:var(--darker);color:#e0e0e0;
+  overflow-x:hidden;line-height:1.7;
+}
+
+/* ===== CURSOR GLOW ===== */
+.cursor-glow{
+  position:fixed;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,229,255,0.08) 0%,transparent 70%);
+  pointer-events:none;z-index:0;transform:translate(-50%,-50%);
+  transition:opacity 0.3s;
+}
+
+/* ===== NAV ===== */
+nav{
+  position:fixed;top:0;left:0;width:100%;z-index:9999;
+  background:rgba(5,5,8,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:14px 28px;display:flex;justify-content:space-between;align-items:center;
+}
+nav .logo{font-size:1.1em;font-weight:700;color:var(--cyan)}
+nav .logo span{color:var(--red)}
+nav .nav-links{display:flex;gap:20px}
+nav .nav-links a{
+  color:#888;text-decoration:none;font-size:0.82em;font-weight:500;
+  transition:color 0.3s;position:relative;
+}
+nav .nav-links a:hover{color:var(--cyan)}
+nav .nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;
+  background:var(--cyan);transition:width 0.3s;
+}
+nav .nav-links a:hover::after{width:100%}
+
+/* ===== HERO ===== */
+#hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  align-items:center;text-align:center;padding:120px 24px 80px;
+  position:relative;overflow:hidden;
+}
+#hero::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(from 0deg,transparent 0%,rgba(0,229,255,0.03) 10%,transparent 20%,rgba(255,51,51,0.03) 30%,transparent 40%,rgba(179,136,255,0.03) 50%,transparent 60%);
+  animation:heroRotate 20s linear infinite;
+}
+@keyframes heroRotate{100%{transform:rotate(360deg)}}
+.hero-badge{
+  display:inline-block;background:rgba(255,51,51,0.1);border:1px solid rgba(255,51,51,0.3);
+  border-radius:30px;padding:8px 22px;font-size:0.82em;color:var(--red);
+  margin-bottom:28px;font-weight:600;letter-spacing:1px;
+  animation:fadeUp 0.8s ease-out;
+}
+.hero-title{
+  font-size:clamp(2.4rem,7vw,6rem);font-weight:900;line-height:1.05;
+  max-width:900px;margin-bottom:20px;
+  background:linear-gradient(135deg,#fff 0%,var(--cyan) 40%,var(--red) 70%,var(--purple) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:fadeUp 0.8s ease-out 0.2s both;
+}
+.hero-sub{
+  font-size:clamp(1rem,2.5vw,1.35em);color:#999;max-width:650px;
+  font-weight:300;animation:fadeUp 0.8s ease-out 0.4s both;
+}
+.hero-stats{
+  display:flex;gap:40px;margin-top:50px;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp 0.8s ease-out 0.6s both;
+}
+.hero-stat{text-align:center}
+.hero-stat-num{
+  font-size:clamp(1.8rem,4vw,3rem);font-weight:900;
+  background:linear-gradient(135deg,var(--red),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-stat-label{font-size:0.78em;color:#666;text-transform:uppercase;letter-spacing:1.5px;margin-top:4px}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(30px)}100%{opacity:1;transform:translateY(0)}}
+
+/* ===== SECTIONS ===== */
+.section{
+  padding:100px 24px;max-width:1100px;margin:0 auto;
+  opacity:0;transform:translateY(50px);transition:opacity 0.8s ease,transform 0.8s ease;
+}
+.section.visible{opacity:1;transform:translateY(0)}
+.section-title{
+  font-size:clamp(1.8rem,4vw,3rem);font-weight:900;margin-bottom:12px;
+  background:linear-gradient(135deg,#fff,var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.section-sub{font-size:1.05em;color:#888;margin-bottom:50px;max-width:600px}
+
+/* ===== CARDS ===== */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:32px;transition:transform 0.3s,box-shadow 0.3s,border-color 0.3s;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;width:100%;height:3px;
+  background:linear-gradient(90deg,var(--red),var(--orange),var(--yellow));
+  opacity:0;transition:opacity 0.3s;
+}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(0,0,0,0.3);border-color:rgba(255,255,255,0.15)}
+.card:hover::before{opacity:1}
+.card-icon{font-size:2.4em;margin-bottom:14px}
+.card-title{font-size:1.15em;font-weight:700;margin-bottom:10px;color:#fff}
+.card-text{font-size:0.9em;color:#aaa;line-height:1.7}
+.card-stat{
+  font-size:2.2em;font-weight:900;margin:16px 0 4px;
+  background:linear-gradient(135deg,var(--red),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ===== TIMELINE ===== */
+.timeline{position:relative;padding-left:40px}
+.timeline::before{
+  content:'';position:absolute;left:16px;top:0;width:2px;height:100%;
+  background:linear-gradient(180deg,var(--red),var(--purple),var(--cyan));
+}
+.timeline-item{position:relative;margin-bottom:40px;opacity:0;transform:translateX(-20px);transition:opacity 0.6s ease,transform 0.6s ease}
+.timeline-item.visible{opacity:1;transform:translateX(0)}
+.timeline-dot{
+  position:absolute;left:-32px;top:6px;width:14px;height:14px;border-radius:50%;
+  background:var(--red);border:3px solid var(--darker);
+  box-shadow:0 0 12px rgba(255,51,51,0.5);
+}
+.timeline-date{font-size:0.8em;color:var(--red);font-weight:700;margin-bottom:6px;font-family:'JetBrains Mono',monospace}
+.timeline-title{font-size:1.1em;font-weight:700;margin-bottom:6px;color:#fff}
+.timeline-text{font-size:0.88em;color:#999;line-height:1.7}
+
+/* ===== COUNTER ===== */
+.counter-section{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;
+  margin-top:30px;
+}
+.counter-box{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:32px 24px;text-align:center;
+}
+.counter-num{
+  font-size:clamp(2rem,5vw,3.5rem);font-weight:900;font-family:'JetBrains Mono',monospace;
+  background:linear-gradient(135deg,var(--cyan),var(--green));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.counter-label{font-size:0.8em;color:#888;margin-top:8px;text-transform:uppercase;letter-spacing:1px}
+
+/* ===== QUOTE ===== */
+.quote-block{
+  background:linear-gradient(135deg,rgba(255,51,51,0.08),rgba(179,136,255,0.08));
+  border:1px solid rgba(255,51,51,0.2);border-radius:20px;padding:48px;
+  text-align:center;margin:40px 0;position:relative;overflow:hidden;
+}
+.quote-block::before{
+  content:'❝';position:absolute;top:10px;left:20px;font-size:5em;
+  color:rgba(255,255,255,0.04);font-family:serif;
+}
+.quote-text{font-size:1.25em;font-style:italic;color:#ddd;line-height:1.7;position:relative;z-index:1}
+.quote-author{margin-top:16px;color:var(--red);font-weight:600;font-size:0.9em}
+
+/* ===== PROGRESS BARS ===== */
+.progress-item{margin-bottom:28px}
+.progress-header{display:flex;justify-content:space-between;margin-bottom:8px}
+.progress-label{font-size:0.9em;font-weight:600;color:#ccc}
+.progress-value{font-size:0.85em;color:var(--cyan);font-family:'JetBrains Mono',monospace}
+.progress-bar-bg{width:100%;height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden}
+.progress-bar-fill{
+  height:100%;border-radius:4px;width:0;transition:width 2s ease-out;
+  background:linear-gradient(90deg,var(--red),var(--orange));
+}
+
+/* ===== INTERACTIVE BUTTONS ===== */
+.interactive-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:24px}
+.i-btn{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:24px;cursor:pointer;transition:all 0.3s;text-align:left;
+  position:relative;overflow:hidden;
+}
+.i-btn::after{
+  content:'';position:absolute;bottom:0;left:0;width:0;height:3px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width 0.4s;
+}
+.i-btn:hover::after{width:100%}
+.i-btn:hover{border-color:rgba(0,229,255,0.3);transform:translateY(-4px)}
+.i-btn.active{border-color:var(--cyan);background:rgba(0,229,255,0.05)}
+.i-btn-icon{font-size:1.8em;margin-bottom:10px}
+.i-btn-title{font-size:0.95em;font-weight:700;color:#fff;margin-bottom:4px}
+.i-btn-desc{font-size:0.8em;color:#888}
+
+/* ===== EXPANDABLE ===== */
+.expandable{
+  background:var(--card);border:1px solid var(--border);border-radius:14px;
+  margin-bottom:12px;overflow:hidden;transition:all 0.3s;
+}
+.expandable:hover{border-color:rgba(255,255,255,0.15)}
+.expandable-header{
+  padding:22px 28px;cursor:pointer;display:flex;justify-content:space-between;
+  align-items:center;font-weight:600;font-size:0.95em;color:#ddd;
+}
+.expandable-header:hover{color:#fff}
+.expandable-arrow{transition:transform 0.3s;font-size:1.2em;color:var(--cyan)}
+.expandable.open .expandable-arrow{transform:rotate(180deg)}
+.expandable-body{
+  max-height:0;overflow:hidden;transition:max-height 0.5s ease;
+}
+.expandable-body-inner{padding:0 28px 24px;font-size:0.88em;color:#999;line-height:1.8}
+
+/* ===== FOOTER ===== */
+.footer{
+  text-align:center;padding:60px 24px;border-top:1px solid var(--border);
+  color:#555;font-size:0.85em;
+}
+.footer-made{
+  font-size:1.1em;margin-bottom:8px;color:#888;
+}
+.footer-made span{
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-weight:700;
+}
+.footer-heart{color:var(--red);animation:heartbeat 1.5s infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.3)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
+
+/* ===== PARTICLES ===== */
+.particle{position:fixed;pointer-events:none;z-index:0;border-radius:50%;animation:particleFloat linear infinite;will-change:transform}
+@keyframes particleFloat{0%{transform:translateY(0) rotate(0deg);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100vh) rotate(360deg);opacity:0}}
+
+/* ===== SCROLL PROGRESS ===== */
+.scroll-progress{
+  position:fixed;top:0;left:0;height:3px;z-index:99999;
+  background:linear-gradient(90deg,var(--red),var(--orange),var(--yellow),var(--cyan),var(--purple));
+  width:0;transition:width 0.1s;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  nav .nav-links{display:none}
+  .hero-stats{gap:24px}
+  .cards-grid{grid-template-columns:1fr}
+  .counter-section{grid-template-columns:repeat(2,1fr)}
+  .quote-block{padding:32px 24px}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">🤖 AI<span>Криза</span></div>
+  <div class="nav-links">
+    <a href="#chip">Чипове</a>
+    <a href="#energy">Енергия</a>
+    <a href="#war">Война</a>
+    <a href="#claude">Claude</a>
+    <a href="#future">Бъдеще</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">⚠️ ГЛОБАЛНА КРИЗА 2026</div>
+  <h1 class="hero-title">AI Кризата:<br>Чипове, Енергия и Война</h1>
+  <p class="hero-sub">
+    Изкуственият интелект променя света — но каква цена плащаме? 
+    От липсата на чипове до автономни оръжия, от енергийния хаос до забраната на най-мощните AI модели.
+  </p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num" data-count="580">0</div>
+      <div class="hero-stat-label">TWh енергия до 2028</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num" data-count="13">0</div>
+      <div class="hero-stat-label">% спад на смартфони</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num" data-count="72">0</div>
+      <div class="hero-stat-label">часа Claude Fable 5</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num" data-count="4000">0</div>
+      <div class="hero-stat-label">AI дрон удари</div>
+    </div>
+  </div>
+</section>
+
+<!-- CHIP CRISIS -->
+<div class="section" id="chip">
+  <h2 class="section-title">💥 Чиповата Криза</h2>
+  <p class="section-sub">AI бумът създава исторически дефицит на полупроводници. Смартфоните, компютрите и автомобилите са принудени да се състезават за по-малко чипове.</p>
+  
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-stat">13%</div>
+      <div class="card-title">Спад на пазара на смартфони</div>
+      <div class="card-text">IDC прогнозира 13% свиване на пазара на смартфони поради липсата на паметови чипове. Производителите на устройства се състезават за по-малко доставки.</div>
+    </div>
+    <div class="card">
+      <div class="card-stat">$100B+</div>
+      <div class="card-title">Инвестиции в AI чипове</div>
+      <div class="card-text">Hyperscaler компаниите (Meta, Google, Microsoft, Amazon) инвестират над $100 милиарда в AI инфраструктура, измайсторвайки традиционните потребители.</div>
+    </div>
+    <div class="card">
+      <div class="card-stat">2-3x</div>
+      <div class="card-title">Ръст на цената на HBM</div>
+      <div class="card-text">Високо пропусната способност на паметта (HBM), необходима за AI, е 2-3 по-скъпа от традиционната DRAM. Samsung, SK Hynix и Micron не могат да задоволят търсенето.</div>
+    </div>
+    <div class="card">
+      <div class="card-stat">5 год</div>
+      <div class="card-title">Закъснение на производството</div>
+      <div class="card-text">Новите фабрики за чипове изискват 5+ години за изграждане. TSMC, Samsung и Intel не могат да нарастят капацитета достатъчно бързо.</div>
+    </div>
+  </div>
+
+  <div class="quote-block" style="margin-top:50px">
+    <div class="quote-text">
+      "2026 година е определена от брутален дефицит на електричество, мед и критични газове. Дефицитът дава на полупроводниковите компании левията."
+    </div>
+    <div class="quote-author">— Manufacturing Dive, 2026</div>
+  </div>
+</div>
+
+<!-- ENERGY CRISIS -->
+<div class="section" id="energy">
+  <h2 class="section-title">⚡ Енергийният Хаос</h2>
+  <p class="section-sub">AI центровете за данни консумират толкова електричечество, колкото цяла държава. Електрическите мрежи не могат да издържат.</p>
+
+  <div class="counter-section">
+    <div class="counter-box">
+      <div class="counter-num" data-count="176" data-suffix=" TWh">0</div>
+      <div class="counter-label">Енергия през 2023</div>
+    </div>
+    <div class="counter-box">
+      <div class="counter-num" data-count="580" data-suffix=" TWh">0</div>
+      <div class="counter-label">Прогноза за 2028</div>
+    </div>
+    <div class="counter-box">
+      <div class="counter-num" data-count="12" data-suffix="%">0</div>
+      <div class="counter-label">От общото потребление в САЩ</div>
+    </div>
+    <div class="counter-box">
+      <div class="counter-num" data-count="10" data-suffix=" GW">0</div>
+      <div class="counter-label">Допълнителна мощност за AI</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:50px;margin-bottom:20px;font-size:1.3em;color:#fff">Прогрес на енергийната криза</h3>
+  <div class="progress-item">
+    <div class="progress-header"><span class="progress-label">Консумирана мощност от AI центрове</span><span class="progress-value">89%</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" data-width="89" style="background:linear-gradient(90deg,var(--red),var(--orange))"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="progress-header"><span class="progress-label">Налична мощност в електрическите мрежи</span><span class="progress-value">34%</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" data-width="34" style="background:linear-gradient(90deg,var(--orange),var(--yellow))"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="progress-header"><span class="progress-label">Възобновяема енергия за AI центрове</span><span class="progress-value">22%</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" data-width="22" style="background:linear-gradient(90deg,var(--green),var(--cyan))"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="progress-header"><span class="progress-label">Завършени AI проекти (без закъснение)</span><span class="progress-value">18%</span></div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" data-width="18" style="background:linear-gradient(90deg,var(--purple),var(--pink))"></div></div>
+  </div>
+</div>
+
+<!-- WAR -->
+<div class="section" id="war">
+  <h2 class="section-title">⚔️ AI във Войната</h2>
+  <p class="section-sub">Пентагонът иска да използва AI за автономни оръжия. Anthropic се противопоставя. Машините не трябва да решават кой живее и кой умира.</p>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--red)"></div>
+      <div class="timeline-date">Март 2026</div>
+      <div class="timeline-title">Пентагонът обновява Директива 3000.09</div>
+      <div class="timeline-text">Създава се нова категория „условно автономни" системи — оръжия, които могат да избират и поемат цели без човешка намеса, само с възможност за „прекъсване" от човек. Това е отклонение от изискването за „подходни нива на човешки преценка".</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--orange)"></div>
+      <div class="timeline-date">Април 2026</div>
+      <div class="timeline-title">Русия използва AI дрони с 4000+ удара</div>
+      <div class="timeline-text">Руските Lancet дрони с AI модул за насочване (Nvidia Jetson) са извършили над 4000 удара по украинска техника. Системата обработва изображения локално, разпознава обекти и автономно избира цели от предварително зададени категории.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--yellow)"></div>
+      <div class="timeline-date">Май 2026</div>
+      <div class="timeline-title">Сблъсък между Anthropic и Пентагона</div>
+      <div class="timeline-text">Anthropic отказва да предостави Claude за военни цели. Пентаконът настоява за достъп. Въпросът за етиката на AI оръжията излиза на преден план.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--cyan)"></div>
+      <div class="timeline-date">Юни 2026</div>
+      <div class="timeline-title">Съд отхвърля опита на Пентагона да „осаботи" Anthropic</div>
+      <div class="timeline-text">Федерален съд отхвърля опита на Пентагона да ограничи Anthropic. Решението поставя началото на правна битка за контрола над AI технологиите.</div>
+    </div>
+  </div>
+
+  <div class="quote-block" style="margin-top:40px">
+    <div class="quote-text">
+      "Ако машините започнат да вземат решения на бойното поле, вече не знаем кой е наистина отговорен. Човекът трябва винаги да контролира решенията за живот и смърт."
+    </div>
+    <div class="quote-author">— Allan Behm, анализ на сигурността, CNA</div>
+  </div>
+</div>
+
+<!-- CLAUDE FABLE 5 -->
+<div class="section" id="claude">
+  <h2 class="section-title">🚫 Забраната на Claude Fable 5</h2>
+  <p class="section-sub">Най-мощният AI модел на Anthropic е спрян от американското правителство 72 часа после пускането му. Националната сигурност или контрол над технологията?</p>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">⏱️</div>
+      <div class="card-title">72 часа работа</div>
+      <div class="card-text">Claude Fable 5 е пуснат и спрян само 72 часа по-късно. Хората, които са го използвали, са шокирани. Моделът е описан като „твърде мощен за публичност".</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔓</div>
+      <div class="card-title">Jailbreak уязвимост</div>
+      <div class="card-text">Правителството твърди, че съществува метод за „ jailbreaking" на предпазния механизмом, който би позволил на Fable 5 да идентифицира уязвимости в софтуера. Anthropic казва, че това е недоразумение.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Експортен контрол</div>
+      <div class="card-text">Министерството на търговията издава директива за спиране на достъпа до Fable 5 и Mythos 5 за всички чуждестранни граждани — включително служители на Anthropic.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💼</div>
+      <div class="card-title">Конкуренция или сигурност?</div>
+      <div class="card-text">Критици твърдят, че Тръмп притежава дял в OpenAI — директен конкурент на Anthropic. Забраната може да е опит да се ограничи конкуренцията, а не заплаха за сигурността.</div>
+    </div>
+  </div>
+
+  <div class="expandable" style="margin-top:30px">
+    <div class="expandable-header" onclick="toggleExpand(this)">
+      <span>📖 Какво праве Claude Fable 5 толкова мощен?</span>
+      <span class="expandable-arrow">▼</span>
+    </div>
+    <div class="expandable-body">
+      <div class="expandable-body-inner">
+        Fable 5 е бил описан като „моделът, на когото даваш инструкции, не моделът, който проверяваш". Той можел да извършва автономни проверки в продължение на часове върху цели корпуси от документи, да хипотезира, да се самокоректира и да открива несъответствия между източници. Потребителите го използвали за анализ на документи, извличане на структурирани данни и семантично търсене. Моделът не просто отговарял на въпроси — той активно разследвал информацията.
+      </div>
+    </div>
+  </div>
+
+  <div class="expandable">
+    <div class="expandable-header" onclick="toggleExpand(this)">
+      <span>⚖️ Правният спор: Anthropic vs Пентагон</span>
+      <span class="expandable-arrow">▼</span>
+    </div>
+    <div class="expandable-body">
+      <div class="expandable-body-inner">
+        Пентаконът се опита да принуди Anthropic да предостави достъп до AI моделите си за военни цели. Когато Anthropic отказа, Пентаконът се опита да „осаботи" компанията чрез правни механизми. Федерален съд обаче отхвърли опита, като заяви, че правителството надхвърля правомощията си. Това поставя началото на бъдеща правна битка за контрола над AI технологиите между правителството и частните компании.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FUTURE -->
+<div class="section" id="future">
+  <h2 class="section-title">🔮 Бъдещето</h2>
+  <p class="section-sub">Къде отиваме? AI кризата е само началото. Ето ключовите въпроси, които ще определят бъдещето ни.</p>
+
+  <div class="interactive-grid">
+    <div class="i-btn" onclick="toggleActive(this)">
+      <div class="i-btn-icon">🤖</div>
+      <div class="i-btn-title">Кой контролира AI?</div>
+      <div class="i-btn-desc">Правителствата или частните компании? Забраната на Fable 5 показва, че правителствата искат контрол.</div>
+    </div>
+    <div class="i-btn" onclick="toggleActive(this)">
+      <div class="i-btn-icon">⚡</div>
+      <div class="i-btn-title">Къде намираме енергия?</div>
+      <div class="i-btn-desc">Атомни електроцентрали? Възобновяема енергия? Или AI ще бъде ограничен от енергийния дефицит?</div>
+    </div>
+    <div class="i-btn" onclick="toggleActive(this)">
+      <div class="i-btn-icon">🔫</div>
+      <div class="i-btn-title">Автономни оръжия</div>
+      <div class="i-btn-desc">Машините не трябва да решават кой живее и кой умира. Но кой ще спре оръжейната надпревара?</div>
+    </div>
+    <div class="i-btn" onclick="toggleActive(this)">
+      <div class="i-btn-icon">💻</div>
+      <div class="i-btn-title">Чиповата война</div>
+      <div class="i-btn-desc">Китай инвестира милиарди в собствени чипове. САЩ ограничават износа. Световната чипова война се засилва.</div>
+    </div>
+    <div class="i-btn" onclick="toggleActive(this)">
+      <div class="i-btn-icon">👤</div>
+      <div class="i-btn-title">Работните места</div>
+      <div class="i-btn-desc">AI автоматизира милиони работни места. Нови професии се появяват, но не достатъчно бързо.</div>
+    </div>
+    <div class="i-btn" onclick="toggleActive(this)">
+      <div class="i-btn-icon">🌐</div>
+      <div class="i-btn-title">Цифровият разрив</div>
+      <div class="i-btn-desc">Богатите имат достъп до най-добрите AI системи. Бедните — не. Разликата расте всеки ден.</div>
+    </div>
+  </div>
+
+  <div class="quote-block" style="margin-top:50px">
+    <div class="quote-text">
+      "По-големият въпрос е дали най-добрите AI модели ще останат достъпни за обикновените потребители, или правителствата и малък брой одобрени компании ще контролират достъпа до най-способните системи."
+    </div>
+    <div class="quote-author">— Riley Brown, AI аналитик, Юни 2026</div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-made">Направено с <span class="footer-heart">❤️</span> от <span>Dzhem</span> · 2026</div>
+  <div style="margin-top:8px;color:#444">Източници: BBC, Bloomberg, Wired, The Guardian, Reuters, CNA, IDC, IEA, Manufacturing Dive</div>
+</div>
+
+<script>
+// ===== CURSOR GLOW =====
+const glow=document.getElementById('cursorGlow');
+document.addEventListener('mousemove',e=>{
+  glow.style.left=e.clientX+'px';
+  glow.style.top=e.clientY+'px';
+});
+
+// ===== SCROLL PROGRESS =====
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  const progress=(s.scrollTop/(s.scrollHeight-s.clientHeight))*100;
+  document.getElementById('scrollProgress').style.width=progress+'%';
+});
+
+// ===== COUNTER ANIMATION =====
+function animateCounters(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const target=parseInt(el.getAttribute('data-count'));
+    const suffix=el.getAttribute('data-suffix')||'';
+    const duration=2000;
+    const start=performance.now();
+    const animate=now=>{
+      const elapsed=now-start;
+      const progress=Math.min(elapsed/duration,1);
+      const eased=1-Math.pow(1-progress,3);
+      const current=Math.round(eased*target);
+      el.textContent=current+suffix;
+      if(progress<1) requestAnimationFrame(animate);
+    };
+    requestAnimationFrame(animate);
+  });
+}
+
+// ===== PROGRESS BARS =====
+function animateProgressBars(){
+  document.querySelectorAll('.progress-bar-fill').forEach(bar=>{
+    const width=bar.getAttribute('data-width');
+    setTimeout(()=>{bar.style.width=width+'%';},200);
+  });
+}
+
+// ===== SCROLL REVEAL =====
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('visible');
+      if(entry.target.id==='energy'||entry.target.closest('#energy')){
+        animateCounters();
+        animateProgressBars();
+      }
+    }
+  });
+},{threshold:0.15});
+
+document.querySelectorAll('.section,.timeline-item').forEach(el=>observer.observe(el));
+
+// ===== EXPANDABLE =====
+function toggleExpand(header){
+  const expandable=header.parentElement;
+  const body=expandable.querySelector('.expandable-body');
+  const isOpen=expandable.classList.contains('open');
+  if(isOpen){
+    expandable.classList.remove('open');
+    body.style.maxHeight='0';
+  }else{
+    expandable.classList.add('open');
+    body.style.maxHeight=body.scrollHeight+'px';
+  }
+}
+
+// ===== INTERACTIVE BUTTONS =====
+function toggleActive(btn){
+  btn.classList.toggle('active');
+}
+
+// ===== PARTICLES =====
+function createParticle(){
+  const p=document.createElement('div');
+  p.className='particle';
+  p.style.left=Math.random()*100+'vw';
+  p.style.bottom='-10px';
+  p.style.width=(2+Math.random()*4)+'px';
+  p.style.height=p.style.width;
+  p.style.background=['var(--cyan)','var(--purple)','var(--red)','var(--gold)'][Math.floor(Math.random()*4)];
+  p.style.animationDuration=(8+Math.random()*12)+'s';
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),20000);
+}
+for(let i=0;i<15;i++) setTimeout(createParticle,i*600);
+setInterval(createParticle,1800);
+
+// ===== SMOOTH SCROLL =====
+document.querySelectorAll('nav a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>

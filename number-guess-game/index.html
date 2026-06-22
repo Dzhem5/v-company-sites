@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Number Guessing Game</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  padding: 20px;
+}
+.container {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+}
+h1 { font-size: 1.8em; margin-bottom: 8px; }
+.subtitle { color: #aaa; margin-bottom: 30px; font-size: 0.95em; }
+input[type=number] {
+  width: 120px;
+  padding: 12px;
+  font-size: 1.4em;
+  border-radius: 10px;
+  border: 2px solid #6c63ff;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+input[type=number]:focus { border-color: #ff6584; }
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.btn {
+  margin-top: 18px;
+  padding: 12px 36px;
+  font-size: 1.1em;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #6c63ff, #ff6584);
+  color: #fff;
+  font-weight: bold;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.btn:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(108,99,255,0.4); }
+.result { margin-top: 24px; padding: 18px; border-radius: 12px; font-size: 1.05em; line-height: 1.6; }
+.success { background: rgba(0,200,100,0.15); border: 1px solid rgba(0,200,100,0.3); color: #5eff8e; }
+.fail { background: rgba(255,80,80,0.12); border: 1px solid rgba(255,80,80,0.3); color: #ff9090; }
+.joke-box {
+  margin-top: 14px;
+  padding: 14px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 10px;
+  font-size: 0.92em;
+  color: #ccc;
+  text-align: left;
+}
+.joke-label { color: #ff6584; font-weight: bold; }
+.attempts { color: #888; margin-top: 10px; font-size: 0.85em; }
+.new-game {
+  margin-top: 20px;
+  display: inline-block;
+  padding: 10px 28px;
+  background: rgba(108,99,255,0.2);
+  border: 1px solid #6c63ff;
+  border-radius: 10px;
+  color: #b0a8ff;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+.new-game:hover { background: rgba(108,99,255,0.35); }
+.history { margin-top: 16px; color: #888; font-size: 0.82em; }
+.history span { color: #ff6584; }
+
+/* Python Code Section */
+.code-section {
+  margin-top: 40px;
+  text-align: left;
+}
+.code-section h2 {
+  font-size: 1.2em;
+  margin-bottom: 12px;
+  color: #b0a8ff;
+  cursor: pointer;
+  user-select: none;
+}
+.code-section h2:hover { color: #ff6584; }
+.code-toggle { display: none; }
+.code-toggle:checked + .code-block { display: block; }
+.code-block {
+  display: none;
+}
+pre {
+  background: #1a1a2e;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 20px;
+  overflow-x: auto;
+  font-size: 0.82em;
+  line-height: 1.6;
+  font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+}
+pre .kw { color: #c792ea; }   /* keyword */
+pre .fn { color: #82aaff; }   /* function */
+pre .st { color: #c3e88d; }   /* string */
+pre .cm { color: #546e7a; font-style: italic; }  /* comment */
+pre .nb { color: #ffcb6b; }   /* builtin */
+pre .op { color: #89ddff; }   /* operator */
+
+.copy-btn {
+  margin-top: 10px;
+  padding: 8px 20px;
+  font-size: 0.9em;
+  border: 1px solid #6c63ff;
+  border-radius: 8px;
+  background: transparent;
+  color: #6c63ff;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+.copy-btn:hover { background: #6c63ff; color: #fff; }
+.copy-btn.copied { background: #00c853; border-color: #00c853; color: #fff; }
+</style>
+</head>
+<body>
+<div class="container" id="app"></div>
+
+<!-- Python Code Section -->
+<div class="container code-section">
+  <h2 onclick="document.getElementById('code-toggle').click()">📋 Click to view Python source code</h2>
+  <input type="checkbox" id="code-toggle" class="code-toggle">
+  <div class="code-block">
+<pre id="python-code"><span class="cm"># 🎲 Number Guessing Game — Python Version</span>
+<span class="cm"># Uses: random, pyjokes, translate</span>
+
+<span class="kw">import</span> random
+<span class="kw">import</span> pyjokes
+<span class="kw">from</span> translate <span class="kw">import</span> Translator
+
+<span class="cm"># System picks a random number from 1 to 10</span>
+secret_number = random.randint(<span class="nb">1</span>, <span class="nb">10</span>)
+attempts = <span class="nb">0</span>
+
+<span class="fn">print</span>(<span class="st">"🎲 Number Guessing Game"</span>)
+<span class="fn">print</span>(<span class="st">"I'm thinking of a number from 1 to 10."</span>)
+<span class="fn">print</span>(<span class="st">"-" * 35</span>)
+
+<span class="kw">while</span> <span class="nb">True</span>:
+    guess = <span class="fn">int</span>(<span class="fn">input</span>(<span class="st">"Your guess: "</span>))
+    attempts += <span class="nb">1</span>
+
+    <span class="kw">if</span> guess == secret_number:
+        <span class="fn">print</span>(<span class="st">f"🎉 Correct! The number was </span><span class="op">{</span>secret_number<span class="op">}</span><span class="st">!"</span>)
+        <span class="fn">print</span>(<span class="st">f"You got it in</span><span class="op">{</span>attempts<span class="op">}</span><span class="st"> attempt(s)!"</span>)
+        <span class="kw">break</span>
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">"❌ Wrong!"</span>)
+
+        <span class="cm"># Get an English joke using pyjokes</span>
+        joke_en = pyjokes.get_joke(language=<span class="st">'en'</span>)
+        <span class="fn">print</span>(<span class="st">f"🇬🇧 Joke:</span><span class="op">{</span>joke_en<span class="op">}</span><span class="st">"</span>)
+
+        <span class="cm"># Translate the joke to Bulgarian using translate</span>
+        translator = Translator(to_lang=<span class="st">"bg"</span>)
+        joke_bg = translator.translate(joke_en)
+        <span class="fn">print</span>(<span class="st">f"🇧🇬 Превод:</span><span class="op">{</span>joke_bg<span class="op">}</span><span class="st">"</span>)
+
+        <span class="fn">print</span>(<span class="st">"-" * 35</span>)</pre>
+    <button class="copy-btn" onclick="copyCode()">📋 Copy Code</button>
+  </div>
+</div>
+
+<script>
+const JOKES_EN = [
+  "Why don't scientists trust atoms? Because they make up everything!",
+  "Why did the scarecrow win an award? Because he was outstanding in his field!",
+  "I told my wife she was drawing her eyebrows too high. She looked surprised.",
+  "Why don't eggs tell jokes? They'd crack each other up!",
+  "What do you call a fake noodle? An impasta!",
+  "Why did the bicycle fall over? Because it was two-tired!",
+  "What do you call a bear with no teeth? A gummy bear!",
+  "Why can't you give Elsa a balloon? Because she will let it go!",
+  "What do you call a fish without eyes? A fsh!",
+  "Why did the coffee file a police report? It got mugged!",
+  "What do you call a sleeping bull? A bulldozer!",
+  "Why don't skeletons fight each other? They don't have the guts!",
+  "What did the ocean say to the beach? Nothing, it just waved.",
+  "Why did the math book look so sad? Because it had too many problems.",
+  "What do you call cheese that isn't yours? Nacho cheese!"
+];
+
+const JOKES_BG = [
+  "Защо учените не вярват на атомите? Защото те измислят всичко!",
+  "Защо плашилникът спечели награда? Защото беше изключителен в полето си!",
+  "Казах на жена си, че вежите си чертае високо. Тя изглеждаше изненадана.",
+  "Защо яйцата не разказват шеги? Ще се натресат едно на друго!",
+  "Какво наричаш фалшива юфка? Импаста!",
+  "Защо велосипедът падна? Защото беше двууморен!",
+  "Какво наричаш мечка без зъби? Гумиена мечка!",
+  "Защо не можеш да дадеш балон на Елза? Защото ще го пусне!",
+  "Какво наричаш риба без очи? Фш!",
+  "Защо кафето подаде полицайска сигнал? Беше ограбено!",
+  "Какво наричаш спящ бик? Булдозер!",
+  "Защо скелетите не се бият? Нямат вътрешности!",
+  "Какво океанът каза на плажа? Нищо, само помаха.",
+  "Защо учебникът по математика изглежда тъжен? Защото има твърде много проблеми.",
+  "Какво наричаш сирене, което не е твоя? Начо сирене!"
+];
+
+let secretNumber = Math.floor(Math.random() * 10) + 1;
+let attemptCount = 0;
+let gameOver = false;
+
+function render() {
+  const app = document.getElementById('app');
+  let html = '<h1>🎲 Number Guessing Game</h1>';
+  html += '<p class="subtitle">I\'m thinking of a number from 1 to 10. Can you guess it?</p>';
+
+  if (!gameOver) {
+    html += '<input type="number" id="guessInput" min="1" max="10" placeholder="?" autofocus>';
+    html += '<br><button class="btn" onclick="makeGuess()">Guess!</button>';
+    if (attemptCount > 0) {
+      html += `<p class="attempts">Attempts: ${attemptCount}</p>`;
+      if (attemptCount > 1) {
+        html += `<p class="history">Your guesses: <span>${guessHistory.join(', ')}</span></p>`;
+      }
+    }
+  }
+
+  app.innerHTML = html;
+  if (!gameOver) {
+    document.getElementById('guessInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') makeGuess();
+    });
+    document.getElementById('guessInput').focus();
+  }
+}
+
+let guessHistory = [];
+
+function makeGuess() {
+  const input = document.getElementById('guessInput');
+  const guess = parseInt(input.value);
+  if (isNaN(guess) || guess < 1 || guess > 10) return;
+
+  attemptCount++;
+  guessHistory.push(guess);
+  gameOver = true;
+
+  if (guess === secretNumber) {
+    renderWin();
+  } else {
+    renderLose();
+  }
+}
+
+function renderWin() {
+  const app = document.getElementById('app');
+  const plural = attemptCount > 1 ? 's' : '';
+  app.innerHTML = `
+    <h1>🎲 Number Guessing Game</h1>
+    <div class="result success">
+      🎉 <strong>Correct!</strong> The number was <strong>${secretNumber}</strong>.<br>
+      You got it in ${attemptCount} attempt${plural}!
+      ${attemptCount === 1 ? '🏅 First try! Amazing!' : '👏 Not bad!'}
+    </div>
+    <a class="new-game" onclick="resetGame()">🔄 Play Again</a>
+  `;
+}
+
+function renderLose() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <h1>🎲 Number Guessing Game</h1>
+    <div class="result fail">
+      ❌ <strong>Wrong!</strong> The number was <strong>${secretNumber}</strong>...<br>
+      ⏳ <em>Looking for the Bulgarian translation of the joke...</em>
+    </div>
+    <a class="new-game" onclick="resetGame()">🔄 Play Again</a>
+  `;
+
+  const jokeIndex = Math.floor(Math.random() * JOKES_EN.length);
+  const jokeEn = JOKES_EN[jokeIndex];
+  const jokeBg = JOKES_BG[jokeIndex];
+
+  let translatedJoke = jokeBg;
+  fetch('https://libretranslate.com/translate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: jokeEn, source: 'en', target: 'bg', format: 'text' })
+  })
+  .then(r => r.json())
+  .then(data => { if (data.translatedText) translatedJoke = data.translatedText; })
+  .catch(() => {})
+  .finally(() => {
+    app.innerHTML = `
+      <h1>🎲 Number Guessing Game</h1>
+      <div class="result fail">
+        ❌ <strong>Wrong!</strong> The number was <strong>${secretNumber}</strong>.<br>
+        Here's a joke to make you feel better:
+        <div class="joke-box">
+          <span class="joke-label">🇬🇧 English:</span><br>${jokeEn}<br><br>
+          <span class="joke-label">🇧🇬 Bulgarian:</span><br>${translatedJoke}
+        </div>
+      </div>
+      <a class="new-game" onclick="resetGame()">🔄 Play Again</a>
+    `;
+  });
+}
+
+function resetGame() {
+  secretNumber = Math.floor(Math.random() * 10) + 1;
+  attemptCount = 0;
+  guessHistory = [];
+  gameOver = false;
+  render();
+}
+
+function copyCode() {
+  const code = document.getElementById('python-code').innerText;
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✅ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = '📋 Copy Code';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+render();
+</script>
+</body>
+</html>

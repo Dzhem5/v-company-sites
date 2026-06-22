@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚌 Пловдив Екскурзия — План</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cyan:#00e5ff;--green:#00e676;--yellow:#ffd700;
+  --orange:#ff8c00;--red:#ff3333;--purple:#b388ff;
+  --dark:#0a0a12;--darker:#06060a;--card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+}
+body{font-family:'Inter',sans-serif;background:var(--darker);color:#e0e0e0;overflow-x:hidden;line-height:1.7}
+
+/* SCROLL PROGRESS */
+.scroll-progress{position:fixed;top:0;left:0;height:3px;z-index:99999;background:linear-gradient(90deg,var(--cyan),var(--green),var(--yellow),var(--orange));width:0;transition:width 0.1s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;z-index:9999;background:rgba(6,6,10,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+nav .logo{font-size:1.05em;font-weight:700;color:var(--cyan)}
+nav .nav-links{display:flex;gap:18px}
+nav .nav-links a{color:#888;text-decoration:none;font-size:0.8em;transition:color 0.3s}
+nav .nav-links a:hover{color:var(--cyan)}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:100px 24px 60px;position:relative}
+#hero::before{content:'';position:absolute;top:-30%;left:-30%;width:160%;height:160%;background:conic-gradient(from 0deg,transparent 0%,rgba(0,229,255,0.04) 15%,transparent 30%,rgba(0,230,118,0.04) 45%,transparent 60%,rgba(255,215,0,0.04) 75%,transparent 90%);animation:heroSpin 25s linear infinite}
+@keyframes heroSpin{100%{transform:rotate(360deg)}}
+.hero-emoji{font-size:3.5em;margin-bottom:12px;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero-badge{display:inline-block;background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.3);border-radius:30px;padding:7px 20px;font-size:0.78em;color:var(--cyan);margin-bottom:18px;font-weight:600;letter-spacing:1px}
+.hero-title{font-size:clamp(2rem,6vw,4rem);font-weight:900;line-height:1.1;max-width:700px;margin-bottom:14px;background:linear-gradient(135deg,#fff 0%,var(--cyan) 50%,var(--green) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(0.95rem,2vw,1.2em);color:#999;max-width:500px;font-weight:300}
+.hero-route{display:flex;align-items:center;gap:12px;margin-top:30px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 24px}
+.route-point{text-align:center}
+.route-city{font-size:1em;font-weight:700;color:#fff}
+.route-time{font-size:0.75em;color:#888}
+.route-arrow{font-size:1.3em;color:var(--cyan)}
+
+/* SECTIONS */
+.section{padding:70px 24px;max-width:900px;margin:0 auto;opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.section.visible{opacity:1;transform:translateY(0)}
+.section-title{font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:900;margin-bottom:6px;background:linear-gradient(135deg,#fff,var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.section-sub{font-size:0.9em;color:#888;margin-bottom:32px}
+
+/* TIMELINE */
+.timeline{position:relative}
+.timeline::before{content:'';position:absolute;left:22px;top:0;width:3px;height:100%;background:linear-gradient(180deg,var(--cyan),var(--green),var(--yellow),var(--orange),var(--purple));border-radius:2px}
+.tl-item{position:relative;padding-left:58px;margin-bottom:22px;opacity:0;transform:translateX(-15px);transition:opacity 0.5s ease,transform 0.5s ease}
+.tl-item.visible{opacity:1;transform:translateX(0)}
+.tl-dot{position:absolute;left:13px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--dark);border:3px solid var(--cyan);z-index:2}
+.tl-time{font-size:0.78em;color:var(--cyan);font-weight:700;margin-bottom:3px}
+.tl-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;transition:transform 0.3s,border-color 0.3s}
+.tl-card:hover{transform:translateY(-3px);border-color:rgba(0,229,255,0.2)}
+.tl-title{font-size:0.98em;font-weight:700;color:#fff;margin-bottom:5px}
+.tl-desc{font-size:0.82em;color:#999;line-height:1.6}
+.tl-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tl-tag{font-size:0.68em;padding:3px 10px;border-radius:16px;font-weight:600;background:rgba(0,229,255,0.08);color:var(--cyan);border:1px solid rgba(0,229,255,0.12)}
+.tl-tag.green{background:rgba(0,230,118,0.08);color:var(--green);border-color:rgba(0,230,118,0.12)}
+.tl-tag.yellow{background:rgba(255,215,0,0.08);color:var(--yellow);border-color:rgba(255,215,0,0.12)}
+.tl-tag.orange{background:rgba(255,140,0,0.08);color:var(--orange);border-color:rgba(255,140,0,0.12)}
+.tl-tag.purple{background:rgba(179,136,255,0.08);color:var(--purple);border-color:rgba(179,136,255,0.12)}
+
+/* CARDS */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;transition:transform 0.3s}
+.card:hover{transform:translateY(-4px)}
+.card-icon{font-size:2em;margin-bottom:10px}
+.card-title{font-size:0.95em;font-weight:700;color:#fff;margin-bottom:6px}
+.card-text{font-size:0.82em;color:#999;line-height:1.6}
+
+/* STATS */
+.stats-row{display:flex;gap:16px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 24px;text-align:center;min-width:100px}
+.stat-num{font-size:1.5em;font-weight:900;background:linear-gradient(135deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:0.68em;color:#888;margin-top:3px}
+
+/* FOOTER */
+.footer{text-align:center;padding:40px 24px;border-top:1px solid var(--border);color:#555;font-size:0.8em}
+.footer-made{font-size:1em;margin-bottom:4px;color:#888}
+.footer-made span{background:linear-gradient(135deg,var(--cyan),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-weight:700}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  nav .nav-links{display:none}
+  .hero-route{flex-direction:column;gap:6px}
+  .hero-route .route-arrow{transform:rotate(90deg)}
+  .stats-row{gap:10px}
+  .stat-box{min-width:80px;padding:12px 16px}
+  .cards-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<nav>
+  <div class="logo">🚌 Пловдив Екскурзия</div>
+  <div class="nav-links">
+    <a href="#plan">План</a>
+    <a href="#mall">Мол</a>
+    <a href="#museum">Музей</a>
+    <a href="#kapana">Капана</a>
+    <a href="#tips">Съвети</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-emoji">🚌</div>
+  <div class="hero-badge">📅 ЕКСКУРЗИЯ С КЛАСА</div>
+  <h1 class="hero-title">Пловдив — Един Ден за Разходка</h1>
+  <p class="hero-sub">Програма за деня: мол, разходка, храна и забавление. Без излишни неща — само приятни моменти!</p>
+  <div class="hero-route">
+    <div class="route-point"><div class="route-city">📍 Крумовград</div><div class="route-time">07:00</div></div>
+    <div class="route-arrow">→</div>
+    <div class="route-point"><div class="route-city">📍 Пловдив</div><div class="route-time">~08:30</div></div>
+    <div class="route-arrow">→</div>
+    <div class="route-point"><div class="route-city">📍 Крумовград</div><div class="route-time">~21:00</div></div>
+  </div>
+</section>
+
+<!-- PLAN -->
+<div class="section" id="plan">
+  <h2 class="section-title">📋 Програма</h2>
+  <p class="section-sub">Лесна и приятна програма за целия ден.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--cyan)"></div>
+      <div class="tl-time">07:00 — 08:30</div>
+      <div class="tl-card">
+        <div class="tl-title">🚌 Път към Пловдив</div>
+        <div class="tl-desc">Тръгваме от Крумовград. Пътят отнема около 1.5 часа. Музика, смях и добро настроение в автобуса!</div>
+        <div class="tl-tags"><span class="tl-tag cyan">Пътуване</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--green)"></div>
+      <div class="tl-time">08:30 — 09:00</div>
+      <div class="tl-card">
+        <div class="tl-title">☕ Пристигане и Кафе</div>
+        <div class="tl-desc">Слизаме в Пловдив. Първо кафе и закуска, за да заредим батериите за деня.</div>
+        <div class="tl-tags"><span class="tl-tag green">Почивка</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--purple)"></div>
+      <div class="tl-time">09:00 — 10:30</div>
+      <div class="tl-card">
+        <div class="tl-title">🏛️ Регионален Етнографски Музей</div>
+        <div class="tl-desc">Втори по големина етнографски музей в България. Намира се в Стария град — в Куюмджиевата къща, възрожденски шедьовр от 19. век. Над 50 000 експоната показват традиционния български бит, занаяти и носии. Вход: ~5 BGN.</div>
+        <div class="tl-tags"><span class="tl-tag purple">Музей</span><span class="tl-tag yellow">Стария град</span><span class="tl-tag green">~1.5ч</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--purple)"></div>
+      <div class="tl-time">10:30 — 13:00</div>
+      <div class="tl-card">
+        <div class="tl-title">🎨 Квартал „Капана"</div>
+        <div class="tl-desc">Творческият квартал на Пловдив. Улично изкуство, граffiti, малки галерии, бутикови магазини и сладкарни. Перфектно място за разходка с приятели, снимки и пазаруване на сувенири. Можете да седнете на открито кафе или да се разхождате.</div>
+        <div class="tl-tags"><span class="tl-tag purple">Разходка</span><span class="tl-tag yellow">Сувенири</span><span class="tl-tag green">Кафе</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--orange)"></div>
+      <div class="tl-time">13:00 — 14:00</div>
+      <div class="tl-card">
+        <div class="tl-title">🍕 Обяд</div>
+        <div class="tl-desc">Обяд в Капана или центъра. Пица, салати, бургери — каквото ви се яде!</div>
+        <div class="tl-tags"><span class="tl-tag orange">Храна</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--cyan)"></div>
+      <div class="tl-time">14:00 — 16:00</div>
+      <div class="tl-card">
+        <div class="tl-title">🎮 Забавление</div>
+        <div class="tl-desc">Боулинг, билярд, аркадни игри или просто разходка и кафенета.</div>
+        <div class="tl-tags"><span class="tl-tag cyan">Игри</span><span class="tl-tag green">Развлечения</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--yellow)"></div>
+      <div class="tl-time">16:00 — 18:30</div>
+      <div class="tl-card">
+        <div class="tl-title">🛍️ Mall Plovdiv Plaza</div>
+        <div class="tl-desc">Най-големият търговски център в Пловдив. Магазини за дрехи, обувки, електроника. Фуд корт. Пазарувайте на последна минута преди тръгване!</div>
+        <div class="tl-tags"><span class="tl-tag yellow">Мол</span><span class="tl-tag green">Магазини</span><span class="tl-tag orange">Фуд корт</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="border-color:var(--red)"></div>
+      <div class="tl-time">18:30 — 19:00</div>
+      <div class="tl-card">
+        <div class="tl-title">🚌 Тръгване за Крумовград</div>
+        <div class="tl-desc">Качваме се на автобуса. Път обратно към Крумовград. Очаквано пристигане около 20:30–21:00.</div>
+        <div class="tl-tags"><span class="tl-tag" style="background:rgba(255,51,51,0.1);color:var(--red);border-color:rgba(255,51,51,0.2)">Тръгване</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MALL -->
+<div class="section" id="mall">
+  <h2 class="section-title">🛍️ Mall Plovdiv Plaza</h2>
+  <p class="section-sub">Най-големият търговски център в Пловдив — идеален за последно пазаруване преди тръгване. Така не трябва да носите покупките си през целия ден!</p>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">👕</div>
+      <div class="card-title">Дрехи и Обувки</div>
+      <div class="card-text">H&M, Zara, Bershka, Pull&Bear, New Yorker, DeFacto и много други марки. Има нещо за всеки вкус и бюджет.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Електроника</div>
+      <div class="card-text">Магазини за телефони, слушалки, компютри и аксесоара. Можете да разгледате най-новите модели.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🍔</div>
+      <div class="card-title">Фуд Корт</div>
+      <div class="card-text">Пица, бургери, салати, сладки, кафе, сокове. Всичко за да се нахраните по време на пазаруването.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎬</div>
+      <div class="card-title">Кино</div>
+      <div class="card-text">Ако искате да почнете деня с филм — в мола има кино зала. Проверете програмата преди да отидете.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MUSEUM -->
+<div class="section" id="museum">
+  <h2 class="section-title">🏛️ Регионален Етнографски Музей</h2>
+  <p class="section-sub">Втори по големина етнографски музей в България. Намира се в Стария град — в Куюмджиевата къща, възрожденски шедьовр от 19. век.</p>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🏠</div>
+      <div class="card-title">Куюмджиевата Къща</div>
+      <div class="card-text">Музеят се намира в една от най-красивите възрожденски къщи в България. Построена през 1847 г., тя е архитектурен шедьовър с красиви декоративни елементи.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎭</div>
+      <div class="card-title">50 000+ Експоната</div>
+      <div class="card-text">Традиционен български бит, занаяти, носии, керамика, текстил и оръдия на труда. Всичко от живота на българите през последните векове.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📍</div>
+      <div class="card-title">Локация</div>
+      <div class="card-text">Намира се в Стария град на Пловдив, до Античния театър. Може да се стипе пеша от центъра за около 15-20 минути.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎫</div>
+      <div class="card-title">Вход</div>
+      <div class="card-text">~5 BGN. Или закупете комбиниран билет за 15 BGN в Туристическия информационен център — включва достъп до 5 музея и забележителности.</div>
+    </div>
+  </div>
+</div>
+
+<!-- KAPANA -->
+<div class="section" id="kapana">
+  <h2 class="section-title">🎨 Квартал „Капана"</h2>
+  <p class="section-sub">Творческият квартал — най-готиният квартал в Пловдив.</p>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">📸</div>
+      <div class="card-title">Фотография</div>
+      <div class="card-text">Всяка ъгъл е инстаграм! Граffiti, цветни стени, улично изкуство. Перфектно за снимки с приятели.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">☕</div>
+      <div class="card-title">Кафенета и Сладкарни</div>
+      <div class="card-text">Много малки и красиви кафенета. Можете да опитате български десерти или просто да пиете кафе на открито.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎁</div>
+      <div class="card-title">Сувенири</div>
+      <div class="card-text">Бутикови магазини с уникални подаръци, ръчни изделия и местни продукти. Идеално за подаръци за вкъщи.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎮</div>
+      <div class="card-title">Игри и Развлечения</div>
+      <div class="card-text">Аркадни зали, боулинг, билярд. Или просто разходка и смях с приятелите.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="section" id="tips">
+  <h2 class="section-title">💡 Съвети</h2>
+  <p class="section-sub">Малки неща, които ще направят деня по-добър.</p>
+
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">👟</div>
+      <div class="card-title">Удобни обувки</div>
+      <div class="card-text">Ще ходим много — обувките са важни!</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💧</div>
+      <div class="card-title">Вода</div>
+      <div class="card-text">Носете вода със себе си, особено ако е топло.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Зарядно</div>
+      <div class="card-text">Телефонът ви ще ви трябва за снимки и комуникация.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💳</div>
+      <div class="card-title">Пари</div>
+      <div class="card-text">Картата работи навсякъде, но малко кеш никога не е излишно.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⏰</div>
+      <div class="card-title">Следете часа</div>
+      <div class="card-text">Не закъснявайте за автобуса в 19:00!</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">😊</div>
+      <div class="card-title">Добър настрой</div>
+      <div class="card-text">Най-важното — да се забавлявате с приятелите!</div>
+    </div>
+  </div>
+
+  <div class="stats-row" style="margin-top:36px">
+    <div class="stat-box"><div class="stat-num">~150</div><div class="stat-label">км в една посока</div></div>
+    <div class="stat-box"><div class="stat-num">~1.5-2ч</div><div class="stat-label">път с автобус</div></div>
+    <div class="stat-box"><div class="stat-num">~10ч</div><div class="stat-label">време в Пловдив</div></div>
+    <div class="stat-box"><div class="stat-num">~19:00</div><div class="stat-label">тръгване</div></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-made">Направено с ❤️ от <span>Dzhem</span> · 2026</div>
+</div>
+
+<script>
+// SCROLL PROGRESS
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement;
+  document.getElementById('scrollProgress').style.width=(s.scrollTop/(s.scrollHeight-s.clientHeight))*100+'%';
+});
+
+// SCROLL REVEAL
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.1});
+document.querySelectorAll('.section,.tl-item').forEach(el=>observer.observe(el));
+
+// SMOOTH SCROLL
+document.querySelectorAll('nav a').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t)t.scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
