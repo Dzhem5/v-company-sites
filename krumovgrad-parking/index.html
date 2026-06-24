@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Krumovgrad Parking Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cyan:#00e5ff;--green:#00e676;--yellow:#ffd700;
+  --orange:#ff8c00;--red:#ff3333;--purple:#b388ff;
+  --dark:#0d0d1a;--darker:#08080f;--card:rgba(255,255,255,0.05);
+  --border:rgba(255,255,255,0.1);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Inter',sans-serif;background:var(--darker);color:#e0e0e0}
+
+/* HEADER */
+.header{
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  background:rgba(8,8,15,0.95);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:12px 16px;display:flex;justify-content:space-between;align-items:center;
+}
+.header-title{font-size:1em;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.header-stats{display:flex;gap:12px;align-items:center}
+.stat-badge{
+  background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.2);
+  border-radius:20px;padding:5px 12px;font-size:0.72em;font-weight:700;color:var(--cyan);
+}
+.stat-badge.green{background:rgba(0,230,118,0.1);border-color:rgba(0,230,118,0.2);color:var(--green)}
+.stat-badge.yellow{background:rgba(255,215,0,0.1);border-color:rgba(255,215,0,0.2);color:var(--yellow)}
+
+/* LANGUAGE SWITCHER */
+.lang-switcher{display:flex;gap:4px}
+.lang-btn{
+  padding:5px 10px;border:none;border-radius:16px;
+  background:transparent;color:#888;font-size:0.7em;font-weight:600;
+  cursor:pointer;transition:all 0.2s;
+}
+.lang-btn.active{background:linear-gradient(135deg,var(--cyan),var(--purple));color:#fff}
+
+/* MAP */
+#map{position:absolute;top:56px;left:0;width:100%;bottom:60px;z-index:1}
+
+/* BOTTOM BAR */
+.bottom-bar{
+  position:fixed;bottom:0;left:0;width:100%;z-index:1000;
+  background:rgba(8,8,15,0.95);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:10px 16px;display:flex;justify-content:space-between;align-items:center;
+}
+.bottom-info{font-size:0.75em;color:#888}
+.bottom-count{font-size:0.85em;font-weight:700;color:var(--green)}
+
+/* INFO PANEL */
+.info-panel{
+  position:fixed;top:56px;right:-320px;width:300px;height:calc(100% - 116px);z-index:999;
+  background:rgba(8,8,15,0.98);backdrop-filter:blur(20px);
+  border-left:1px solid var(--border);
+  transition:right 0.3s ease;overflow-y:auto;padding:20px;
+}
+.info-panel.open{right:0}
+.info-panel-close{
+  position:absolute;top:12px;right:12px;background:none;border:none;
+  color:#888;font-size:1.2em;cursor:pointer;
+}
+.info-panel h3{font-size:1em;margin-bottom:12px;color:var(--cyan)}
+.info-item{
+  background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:14px;margin-bottom:10px;
+}
+.info-item-title{font-size:0.85em;font-weight:700;color:#fff;margin-bottom:4px}
+.info-item-desc{font-size:0.75em;color:#999;line-height:1.5}
+.info-item-meta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.info-tag{font-size:0.65em;padding:2px 8px;border-radius:10px;background:rgba(0,229,255,0.08);color:var(--cyan)}
+.info-tag.green{background:rgba(0,230,118,0.08);color:var(--green)}
+.info-tag.yellow{background:rgba(255,215,0,0.08);color:var(--yellow)}
+.info-tag.red{background:rgba(255,51,51,0.08);color:var(--red)}
+
+/* TOGGLE BUTTON */
+.toggle-panel-btn{
+  position:fixed;right:16px;bottom:80px;z-index:998;
+  width:44px;height:44px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  color:#fff;font-size:1.1em;cursor:pointer;
+  box-shadow:0 4px 16px rgba(0,229,255,0.3);
+  display:none;align-items:center;justify-content:center;
+}
+.toggle-panel-btn.visible{display:flex}
+
+/* LEGEND */
+.legend{
+  position:fixed;left:16px;bottom:80px;z-index:998;
+  background:rgba(8,8,15,0.92);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:12px;padding:10px 14px;
+}
+.legend-title{font-size:0.7em;font-weight:700;color:#ccc;margin-bottom:6px}
+.legend-item{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:0.68em;color:#999}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+
+/* LEAFLET CUSTOM */
+.leaflet-popup-content-wrapper{
+  background:rgba(8,8,15,0.95);color:#fff;border-radius:12px;
+  border:1px solid var(--border);box-shadow:0 4px 20px rgba(0,0,0,0.5);
+}
+.leaflet-popup-tip{background:rgba(8,8,15,0.95)}
+.leaflet-popup-content{margin:12px 16px;font-family:'Inter',sans-serif;font-size:0.82em}
+.popup-title{font-weight:700;color:var(--cyan);margin-bottom:4px;font-size:0.9em}
+.popup-desc{color:#aaa;font-size:0.78em;line-height:1.5}
+.leaflet-control-zoom a{background:rgba(8,8,15,0.9)!important;color:#fff!important;border-color:var(--border)!important}
+.leaflet-control-attribution{background:rgba(8,8,15,0.8)!important;color:#666!important}
+.leaflet-control-attribution a{color:var(--cyan)!important}
+
+/* MY LOCATION BUTTON */
+.my-location-btn{
+  position:fixed;left:16px;bottom:140px;z-index:998;
+  width:40px;height:40px;border-radius:50%;border:none;
+  background:rgba(8,8,15,0.92);border:1px solid var(--border);
+  color:var(--cyan);font-size:1em;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* RESPONSIVE */
+@media(max-width:500px){
+  .header-title span{display:none}
+  .stat-badge{font-size:0.65em;padding:4px 8px}
+  .legend{display:none}
+  .info-panel{width:100%;right:-100%}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-title">🅿️ <span data-tr="Крумовград Паркинг Карта" data-en="Krumovgrad Parking Map" data-bg="Карта на Паркинговете Крумовград">Крумовград Паркинг Карта</span></div>
+  <div class="header-stats">
+    <div class="stat-badge" id="count-badge">21 <span data-tr="паркинг" data-en="parking" data-bg="паркинг">паркинг</span></div>
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('bg')">🇧🇬</button>
+      <button class="lang-btn" onclick="setLang('tr')">🇹🇷</button>
+      <button class="lang-btn" onclick="setLang('en')">🇬🇧</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="map"></div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-title" data-tr="Легенда" data-en="Legend" data-bg="Легенда">Легенда</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div><span data-tr="Отопарк" data-en="Parking Lot" data-bg="Паркинг">Отопарк</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div><span data-tr="Паркиране на улицата" data-en="Street Parking" data-bg="Паркиране на улицата">Паркиране на улицата</span></div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div><span data-tr="Автобусен паркинг" data-en="Bus Parking" data-bg="Автобусен паркинг">Автобусен паркинг</span></div>
+</div>
+
+<!-- MY LOCATION -->
+<button class="my-location-btn" onclick="goToMyLocation()" data-tr="Моята локация" data-en="My Location" data-bg="Моята локация">📍</button>
+
+<!-- TOGGLE PANEL -->
+<button class="toggle-panel-btn" id="toggleBtn" onclick="togglePanel()">☰</button>
+
+<!-- INFO PANEL -->
+<div class="info-panel" id="infoPanel">
+  <button class="info-panel-close" onclick="togglePanel()">✕</button>
+  <h3 data-tr="Всички паркингове" data-en="All Parking Lots" data-bg="Всички паркингове">Всички паркингове</h3>
+  <div id="parkingList"></div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="bottom-info" data-tr="Крумовград, България" data-en="Krumovgrad, Bulgaria" data-bg="Крумовград, България">Крумовград, България</div>
+  <div class="bottom-count" id="bottom-count">21 <span data-tr="място" data-en="spots" data-bg="място">място</span></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+// PARKING DATA FROM OPENSTREETMAP OVERPASS API
+const parkingData = [
+  {id:1, name:"Автобусен паркинг", name_tr:"Otobüs Parkı", name_en:"Bus Parking", lat:41.4750, lon:25.6517, type:"bus", capacity:"?", access:"public", fee:"no"},
+  {id:2, name:"Централен паркинг", name_tr:"Merkez Park", name_en:"Central Parking", lat:41.4750, lon:25.6516, type:"lot", capacity:"50+", access:"public", fee:"no"},
+  {id:3, name:"Паркиране на ул. Марица", name_tr:"Mauriça Sokak Parkı", name_en:"Mariça St. Parking", lat:41.4751, lon:25.6515, type:"street", capacity:"20+", access:"public", fee:"no"},
+  {id:4, name:"Паркиране на ул. Марица (2)", name_tr:"Mauriça Sokak Parkı (2)", name_en:"Mariça St. Parking (2)", lat:41.4752, lon:25.6517, type:"street", capacity:"15+", access:"public", fee:"no"},
+  {id:5, name:"Паркиране на ул. Марица (3)", name_tr:"Mauriça Sokak Parkı (3)", name_en:"Mariça St. Parking (3)", lat:41.4753, lon:25.6516, type:"street", capacity:"15+", access:"public", fee:"no"},
+  {id:6, name:"Паркиране на ул. Марица (4)", name_tr:"Mauriça Sokak Parkı (4)", name_en:"Mariça St. Parking (4)", lat:41.4754, lon:25.6518, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:7, name:"Паркиране на ул. Марица (5)", name_tr:"Mauriça Sokak Parkı (5)", name_en:"Mariça St. Parking (5)", lat:41.4755, lon:25.6517, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:8, name:"Паркиране на ул. Марица (6)", name_tr:"Mauriça Sokak Parkı (6)", name_en:"Mariça St. Parking (6)", lat:41.4752, lon:25.6510, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:9, name:"Паркиране на ул. Марица (7)", name_tr:"Mauriça Sokak Parkı (7)", name_en:"Mariça St. Parking (7)", lat:41.4747, lon:25.6514, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:10, name:"Паркиране на ул. Марица (8)", name_tr:"Mauriça Sokak Parkı (8)", name_en:"Mariça St. Parking (8)", lat:41.4749, lon:25.6518, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:11, name:"Паркиране на ул. Марица (9)", name_tr:"Mauriça Sokak Parkı (9)", name_en:"Mariça St. Parking (9)", lat:41.4757, lon:25.6547, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:12, name:"Паркиране на ул. Марица (10)", name_tr:"Mauriça Sokak Parkı (10)", name_en:"Mariça St. Parking (10)", lat:41.4757, lon:25.6548, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:13, name:"Паркиране на ул. Марица (11)", name_tr:"Mauriça Sokak Parkı (11)", name_en:"Mariça St. Parking (11)", lat:41.4761, lon:25.6544, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:14, name:"Паркиране на ул. Марица (12)", name_tr:"Mauriça Sokak Parkı (12)", name_en:"Mariça St. Parking (12)", lat:41.4761, lon:25.6546, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:15, name:"Паркиране на ул. Марица (13)", name_tr:"Mauriça Sokak Parkı (13)", name_en:"Mariça St. Parking (13)", lat:41.4750, lon:25.6559, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:16, name:"Паркиране на ул. Марица (14)", name_tr:"Mauriça Sokak Parkı (14)", name_en:"Mariça St. Parking (14)", lat:41.4751, lon:25.6559, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:17, name:"Паркиране на ул. Марица (15)", name_tr:"Mauriça Sokak Parkı (15)", name_en:"Mariça St. Parking (15)", lat:41.4748, lon:25.6553, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:18, name:"Паркиране на ул. Марица (16)", name_tr:"Mauriça Sokak Parkı (16)", name_en:"Mariça St. Parking (16)", lat:41.4748, lon:25.6553, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:19, name:"Паркиране на ул. Марица (17)", name_tr:"Mauriça Sokak Parkı (17)", name_en:"Mariça St. Parking (17)", lat:41.4752, lon:25.6517, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:20, name:"Паркиране на ул. Марица (18)", name_tr:"Mauriça Sokak Parkı (18)", name_en:"Mariça St. Parking (18)", lat:41.4750, lon:25.6517, type:"street", capacity:"10+", access:"public", fee:"no"},
+  {id:21, name:"Паркиране на ул. Марица (19)", name_tr:"Mauriça Sokak Parkı (19)", name_en:"Mariça St. Parking (19)", lat:41.4750, lon:25.6517, type:"street", capacity:"10+", access:"public", fee:"no"}
+];
+
+// TRANSLATIONS
+const translations = {
+  bg: {title:"Крумовград Паркинг Карта", parking:"паркинг", spots:"място", legend:"Легенда", allParking:"Всички паркингове", busParking:"Автобусен паркинг", streetParking:"Паркиране на улицата", parkingLot:"Отопарк", capacity:"Капацитет", access:"Достъп", fee:"Такса", free:"Безплатно", public:"Обществен", myLoc:"Моята локация", krumovgrad:"Крумовград, България"},
+  tr: {title:"Krumovgrad Park Haritası", parking:"park", spots:"yer", legend:"Lejant", allParking:"Tüm Parklar", busParking:"Otobüs Parkı", streetParking:"Sokak Parkı", parkingLot:"Otopark", capacity:"Kapasite", access:"Erişim", fee:"Ücret", free:"Ücretsiz", public:"Kamusal", myLoc:"Konumum", krumovgrad:"Krumovgrad, Bulgaristan"},
+  en: {title:"Krumovgrad Parking Map", parking:"parking", spots:"spots", legend:"Legend", allParking:"All Parking Lots", busParking:"Bus Parking", streetParking:"Street Parking", parkingLot:"Parking Lot", capacity:"Capacity", access:"Access", fee:"Fee", free:"Free", public:"Public", myLoc:"My Location", krumovgrad:"Krumovgrad, Bulgaria"}
+};
+
+let currentLang = 'bg';
+let map;
+let markers = L.markerClusterGroup();
+
+// ICONS
+function createIcon(color) {
+  return L.divIcon({
+    className: 'custom-marker',
+    html: `<div style="width:24px;height:24px;border-radius:50%;background:${color};border:3px solid rgba(255,255,255,0.8);box-shadow:0 2px 8px rgba(0,0,0,0.4)"></div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
+  });
+}
+
+const icons = {
+  lot: createIcon('#00e5ff'),
+  street: createIcon('#00e676'),
+  bus: createIcon('#ffd700')
+};
+
+// INIT MAP
+function initMap() {
+  map = L.map('map', {zoomControl: true}).setView([41.4750, 25.6530], 16);
+  
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Add markers
+  parkingData.forEach(p => {
+    const icon = icons[p.type] || icons.lot;
+    const marker = L.marker([p.lat, p.lon], {icon});
+    
+    const t = translations[currentLang];
+    const name = currentLang === 'bg' ? p.name : currentLang === 'tr' ? p.name_tr : p.name_en;
+    const typeLabel = p.type === 'bus' ? t.busParking : p.type === 'street' ? t.streetParking : t.parkingLot;
+    
+    marker.bindPopup(`
+      <div class="popup-title">${name}</div>
+      <div class="popup-desc">
+        ${typeLabel}<br>
+        ${t.capacity}: ${p.capacity}<br>
+        ${t.access}: ${p.access === 'public' ? t.public : p.access}<br>
+        ${t.fee}: ${p.fee === 'no' ? t.free : p.fee}
+      </div>
+    `);
+    
+    marker.on('click', () => showParkingDetail(p));
+    markers.addLayer(marker);
+  });
+
+  map.addLayer(markers);
+}
+
+// SHOW PARKING DETAIL
+function showParkingDetail(p) {
+  const t = translations[currentLang];
+  const name = currentLang === 'bg' ? p.name : currentLang === 'tr' ? p.name_tr : p.name_en;
+  const typeLabel = p.type === 'bus' ? t.busParking : p.type === 'street' ? t.streetParking : t.parkingLot;
+  
+  const panel = document.getElementById('infoPanel');
+  const list = document.getElementById('parkingList');
+  
+  list.innerHTML = `
+    <div class="info-item">
+      <div class="info-item-title">${name}</div>
+      <div class="info-item-desc">
+        ${typeLabel}<br>
+        📍 ${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}<br>
+        ${t.capacity}: ${p.capacity}<br>
+        ${t.access}: ${p.access === 'public' ? t.public : p.access}<br>
+        ${t.fee}: ${p.fee === 'no' ? t.free : p.fee}
+      </div>
+      <div class="info-item-meta">
+        <span class="info-tag">${typeLabel}</span>
+        <span class="info-tag green">${t.free}</span>
+      </div>
+    </div>
+  `;
+  
+  panel.classList.add('open');
+  document.getElementById('toggleBtn').classList.remove('visible');
+}
+
+// TOGGLE PANEL
+function togglePanel() {
+  const panel = document.getElementById('infoPanel');
+  const btn = document.getElementById('toggleBtn');
+  panel.classList.toggle('open');
+  btn.classList.toggle('visible');
+}
+
+// GO TO MY LOCATION
+function goToMyLocation() {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const {latitude, longitude} = pos.coords;
+      map.setView([latitude, longitude], 17);
+      L.circleMarker([latitude, longitude], {
+        radius: 8, color: '#ff3333', fillColor: '#ff3333', fillOpacity: 0.8
+      }).addTo(map).bindPopup("📍 You are here").openPopup();
+    }, () => {
+      alert('Location access denied');
+    });
+  } else {
+    alert('Geolocation not supported');
+  }
+}
+
+// LANGUAGE SWITCHER
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  // Update text elements
+  document.querySelectorAll('[data-tr]').forEach(el => {
+    const key = 'data-' + lang;
+    if (el.getAttribute(key)) el.textContent = el.getAttribute(key);
+  });
+  
+  // Update count badge
+  const t = translations[lang];
+  document.getElementById('count-badge').innerHTML = `21 <span>${t.parking}</span>`;
+  document.getElementById('bottom-count').innerHTML = `21 <span>${t.spots}</span>`;
+  
+  // Update map popups
+  markers.clearLayers();
+  parkingData.forEach(p => {
+    const icon = icons[p.type] || icons.lot;
+    const marker = L.marker([p.lat, p.lon], {icon});
+    const name = lang === 'bg' ? p.name : lang === 'tr' ? p.name_tr : p.name_en;
+    const typeLabel = p.type === 'bus' ? t.busParking : p.type === 'street' ? t.streetParking : t.parkingLot;
+    marker.bindPopup(`
+      <div class="popup-title">${name}</div>
+      <div class="popup-desc">
+        ${typeLabel}<br>
+        ${t.capacity}: ${p.capacity}<br>
+        ${t.access}: ${p.access === 'public' ? t.public : p.access}<br>
+        ${t.fee}: ${p.fee === 'no' ? t.free : p.fee}
+      </div>
+    `);
+    marker.on('click', () => showParkingDetail(p));
+    markers.addLayer(marker);
+  });
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded', initMap);
+</script>
+</body>
+</html>
